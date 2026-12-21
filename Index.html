@@ -1,0 +1,846 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Project Eden — Ficha</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #111318;
+    --card: #f5f6f8;
+    --panel: #ffffff;
+    --text: #252830;
+    --muted: #5c6370;
+    --amber: #f59e0b;
+    --amber-dark: #d97706;
+    --line: #d6dae1;
+    --dark: #1f2329;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: radial-gradient(circle at 25% 15%, #232832 0%, #090b0f 75%);
+    color: var(--text);
+    font-family: 'Rajdhani', sans-serif;
+    min-height: 100vh;
+    padding: 20px 14px 40px;
+  }
+
+  .wrap {
+    max-width: 1080px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .topbar {
+    background: rgba(24, 28, 35, 0.92);
+    border: 1px solid rgba(255,255,255,0.12);
+    color: #fff;
+    padding: 12px 16px;
+    border-radius: 4px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .brand-group { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .brand {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 1rem;
+    letter-spacing: 0.08em;
+    color: var(--amber);
+  }
+  .save-status {
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: #4ade80;
+    background: rgba(34, 197, 94, 0.14);
+    border: 1px solid rgba(74, 222, 128, 0.35);
+    padding: 2px 8px;
+    border-radius: 999px;
+  }
+  .actions { display: flex; flex-wrap: wrap; gap: 8px; }
+  .btn {
+    background: #373d47;
+    color: #fff;
+    border: none;
+    padding: 6px 12px;
+    font-family: 'Rajdhani', sans-serif;
+    font-weight: 700;
+    font-size: 0.9rem;
+    cursor: pointer;
+    border-radius: 2px;
+  }
+  .btn:hover { background: var(--amber); color: #111; }
+  .btn.amber { background: var(--amber); color: #111; }
+  .btn.danger { background: #dc2626; color: #fff; }
+  .btn.danger:hover { background: #b91c1c; }
+  .btn.sm { padding: 3px 9px; font-size: 0.8rem; }
+
+  .tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .tab {
+    background: rgba(230, 233, 238, 0.9);
+    border: none;
+    padding: 9px 15px;
+    font-family: 'Rajdhani', sans-serif;
+    font-weight: 700;
+    font-size: 0.95rem;
+    color: var(--text);
+    cursor: pointer;
+    border-radius: 2px;
+  }
+  .tab.active {
+    background: var(--amber);
+    color: #fff;
+    box-shadow: 0 0 12px rgba(245, 158, 11, 0.45);
+  }
+
+  .card {
+    background: var(--card);
+    border-radius: 3px;
+    box-shadow: 0 14px 32px rgba(0,0,0,0.45);
+    overflow: hidden;
+  }
+  .card-head {
+    background: var(--dark);
+    color: #fff;
+    padding: 10px 14px;
+    font-family: 'Orbitron', sans-serif;
+    font-size: 0.86rem;
+    letter-spacing: 0.06em;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .head-controls { display: flex; align-items: center; gap: 6px; }
+  .card-body { padding: 12px 14px; }
+
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 820px) { .grid-2 { grid-template-columns: 1fr; } }
+
+  table { width: 100%; border-collapse: collapse; background: var(--panel); }
+  th, td {
+    border: 1px solid var(--line);
+    padding: 7px 9px;
+    text-align: left;
+    vertical-align: middle;
+    font-size: 0.94rem;
+  }
+  th {
+    background: #ebedf1;
+    font-weight: 700;
+    color: var(--text);
+    font-size: 0.86rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  .num-col { width: 78px; text-align: center; }
+  .idx-col { width: 40px; text-align: center; font-weight: 700; color: var(--muted); }
+
+  input, textarea, select {
+    width: 100%;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--text);
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 600;
+    padding: 3px 5px;
+    outline: none;
+  }
+  input:hover, textarea:hover, select:hover,
+  input:focus, textarea:focus, select:focus {
+    background: #fff8eb;
+    border-color: var(--amber);
+  }
+  input.center { text-align: center; }
+  textarea { resize: vertical; min-height: 36px; line-height: 1.25; }
+
+  .muted { color: var(--muted); font-size: 0.86rem; }
+  .section { display: none; }
+  .section.active { display: block; }
+  .dual-val { display: flex; align-items: center; gap: 4px; }
+  .dual-val input { text-align: center; border-bottom: 1px solid #cbd5e1; }
+
+  .attr-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  @media (max-width: 820px) { .attr-grid { grid-template-columns: 1fr; } }
+
+  .attr-block {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+  .attr-block-head {
+    background: #2b303a;
+    color: #fff;
+    padding: 8px 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+  }
+  .attr-block-head strong {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 0.84rem;
+    color: var(--amber);
+  }
+  .attr-block-head .attr-desc {
+    font-size: 0.8rem;
+    color: #cbd5e1;
+    display: block;
+    font-weight: 500;
+  }
+  .attr-val-box {
+    width: 58px;
+    background: rgba(255,255,255,0.12);
+    border: 1px solid rgba(255,255,255,0.28);
+    color: #fff;
+    font-family: 'Orbitron', sans-serif;
+    font-size: 0.92rem;
+    font-weight: 700;
+    text-align: center;
+    padding: 4px;
+    border-radius: 2px;
+  }
+  .attr-val-box:focus, .attr-val-box:hover {
+    background: rgba(245, 158, 11, 0.25);
+    border-color: var(--amber);
+    color: #fff;
+  }
+  .attr-block table { border: none; }
+  .attr-block th, .attr-block td { border-left: none; border-right: none; }
+  .attr-block tr:last-child td { border-bottom: none; }
+
+  .roll-log {
+    margin-top: 12px;
+    background: #1b1f26;
+    color: #e2e8f0;
+    border-radius: 3px;
+    padding: 10px 12px;
+    font-family: monospace;
+    font-size: 0.85rem;
+    max-height: 200px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .roll-crit { color: #4ade80; font-weight: 700; }
+  .roll-fail { color: #f87171; font-weight: 700; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="topbar">
+    <div class="brand-group">
+      <div class="brand">PROJECT EDEN // FICHA</div>
+      <div class="save-status" id="saveStatus">● Salvo</div>
+    </div>
+    <div class="actions">
+      <button class="btn amber" onclick="exportJSON()">Exportar JSON</button>
+      <label class="btn" style="display:inline-flex; align-items:center;">
+        Importar JSON
+        <input type="file" accept=".json" style="display:none;" onchange="importJSON(event)">
+      </label>
+      <button class="btn danger" onclick="resetSheet()">Resetar</button>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab" data-tab="geral" onclick="showTab('geral', this)">Identificação, Atributos & Perícias</button>
+    <button class="tab" data-tab="testes" onclick="showTab('testes', this)">Testes</button>
+    <button class="tab" data-tab="equipamento" onclick="showTab('equipamento', this)">Equipamento (<span id="eqCountTab">1/5</span>)</button>
+    <button class="tab" data-tab="inventario" onclick="showTab('inventario', this)">Inventário (<span id="invCountTab">0/27</span>)</button>
+    <button class="tab" data-tab="habilidades" onclick="showTab('habilidades', this)">Habilidades (<span id="habCountTab">0/3</span>)</button>
+    <button class="tab" data-tab="talentos" onclick="showTab('talentos', this)">Talentos (<span id="talCountTab">0/5</span>)</button>
+  </div>
+
+  <!-- ABA 1: IDENTIFICAÇÃO, CARACTERÍSTICAS, ATRIBUTOS E PERÍCIAS -->
+  <div id="tab-geral" class="section">
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-head"><span>IDENTIFICAÇÃO</span></div>
+        <div class="card-body">
+          <table>
+            <tbody>
+              <tr><th style="width:120px;">Nome</th><td><input id="id-nome" oninput="setField('identificacao','nome',this.value)" onchange="setField('identificacao','nome',this.value)"></td></tr>
+              <tr><th>Jogador</th><td><input id="id-jogador" oninput="setField('identificacao','jogador',this.value)" onchange="setField('identificacao','jogador',this.value)"></td></tr>
+              <tr><th>Nível</th><td><input id="id-nivel" type="number" oninput="setField('identificacao','nivel',this.value)" onchange="setField('identificacao','nivel',this.value)"></td></tr>
+              <tr><th>XP</th><td><input id="id-xp" oninput="setField('identificacao','xp',this.value)" onchange="setField('identificacao','xp',this.value)"></td></tr>
+              <tr><th>Idade</th><td><input id="id-idade" oninput="setField('identificacao','idade',this.value)" onchange="setField('identificacao','idade',this.value)"></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><span>CARACTERÍSTICAS</span></div>
+        <div class="card-body">
+          <table>
+            <tbody>
+              <tr>
+                <th style="width:170px;">PV (Pontos de vida)</th>
+                <td><div class="dual-val"><input id="car-pv-atual" type="number" oninput="setField('caracteristicas','pvAtual',this.value)"><span>/</span><input id="car-pv-max" type="number" oninput="setField('caracteristicas','pvMax',this.value)"></div></td>
+              </tr>
+              <tr>
+                <th>PE (Pontos de energia)</th>
+                <td><div class="dual-val"><input id="car-pe-atual" type="number" oninput="setField('caracteristicas','peAtual',this.value)"><span>/</span><input id="car-pe-max" type="number" oninput="setField('caracteristicas','peMax',this.value)"></div></td>
+              </tr>
+              <tr><th>IN (Iniciativa)</th><td><input id="car-in" class="center" type="number" oninput="setField('caracteristicas','in',this.value)"></td></tr>
+              <tr><th>AR (Armadura)</th><td><input id="car-ar" class="center" type="number" oninput="setField('caracteristicas','ar',this.value)"></td></tr>
+              <tr><th>Dracma</th><td><input id="car-dracma" class="center" type="number" oninput="setField('caracteristicas','dracma',this.value)"></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:14px;">
+      <div class="card-head"><span>ATRIBUTOS & PERÍCIAS</span></div>
+      <div class="card-body">
+        <div class="attr-grid" id="atributos-pericias-grid"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ABA 2: TESTES -->
+  <div id="tab-testes" class="section">
+    <div class="card">
+      <div class="card-head">
+        <span>TESTES & ROLAGENS</span>
+        <button class="btn sm" onclick="clearRollLog()">Limpar Histórico</button>
+      </div>
+      <div class="card-body">
+        <table>
+          <thead>
+            <tr>
+              <th class="idx-col">#</th>
+              <th style="width:240px;">Teste</th>
+              <th style="width:220px;">Dados / Bônus</th>
+              <th>Observação</th>
+              <th style="width:100px; text-align:center;">Rolar</th>
+            </tr>
+          </thead>
+          <tbody id="testes-body"></tbody>
+        </table>
+
+        <div class="roll-log" id="roll-log"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ABA 3: EQUIPAMENTO 1/5 -->
+  <div id="tab-equipamento" class="section">
+    <div class="card">
+      <div class="card-head"><span>EQUIPAMENTO</span><span id="eqCountHead">1/5</span></div>
+      <div class="card-body">
+        <table>
+          <thead>
+            <tr>
+              <th class="idx-col">#</th>
+              <th style="width:220px;">Equipamento</th>
+              <th style="width:220px;">Efeitos</th>
+              <th>Observações</th>
+            </tr>
+          </thead>
+          <tbody id="equipamento-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ABA 4: INVENTÁRIO 0/27 -->
+  <div id="tab-inventario" class="section">
+    <div class="card">
+      <div class="card-head"><span>INVENTÁRIO</span><span id="invCountHead">0/27</span></div>
+      <div class="card-body">
+        <table>
+          <thead>
+            <tr>
+              <th class="idx-col">#</th>
+              <th style="width:240px;">Item</th>
+              <th style="width:110px;">Quantidade</th>
+              <th>Observações</th>
+            </tr>
+          </thead>
+          <tbody id="inventario-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ABA 5: HABILIDADES -->
+  <div id="tab-habilidades" class="section">
+    <div class="card">
+      <div class="card-head">
+        <span>HABILIDADES</span>
+        <div class="head-controls">
+          <span id="habCountHead" style="margin-right:6px;">0/3</span>
+          <button class="btn sm" onclick="removeHabilidadeSlot()" title="Remover último slot">− Slot</button>
+          <button class="btn amber sm" onclick="addHabilidadeSlot()" title="Adicionar novo slot">+ Slot</button>
+        </div>
+      </div>
+      <div class="card-body">
+        <table>
+          <thead>
+            <tr>
+              <th class="idx-col">#</th>
+              <th style="width:170px;">Nome</th>
+              <th style="width:100px;">Gasto</th>
+              <th style="width:100px;">Recarga</th>
+              <th>Descrição</th>
+              <th>Efeitos</th>
+            </tr>
+          </thead>
+          <tbody id="habilidades-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ABA 6: TALENTOS -->
+  <div id="tab-talentos" class="section">
+    <div class="card">
+      <div class="card-head">
+        <span>TALENTOS</span>
+        <div class="head-controls">
+          <span id="talCountHead" style="margin-right:6px;">0/5</span>
+          <button class="btn sm" onclick="removeTalentoSlot()" title="Remover último slot">− Slot</button>
+          <button class="btn amber sm" onclick="addTalentoSlot()" title="Adicionar novo slot">+ Slot</button>
+        </div>
+      </div>
+      <div class="card-body">
+        <table>
+          <thead>
+            <tr>
+              <th class="idx-col">#</th>
+              <th style="width:240px;">Nome</th>
+              <th>Efeito</th>
+            </tr>
+          </thead>
+          <tbody id="talentos-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const STORAGE_KEY = 'project_eden_ficha_pura_v6';
+
+const ATRIBUTOS_META = [
+  { key: 'FOR', label: 'Força (FOR)', desc: 'Capacidade física e muscular.', skills: [
+    { key: 'luta', nome: 'Luta', desc: 'Golpes físicos, agarrões e imobilizações no geral.' },
+    { key: 'defesa', nome: 'Defesa', desc: 'Defender, aparar ataques e defletir.' },
+    { key: 'arrombamento', nome: 'Arrombamento', desc: 'Quebrar portas, baús, defesas e violar no geral.' }
+  ]},
+  { key: 'DES', label: 'Destreza (DES)', desc: 'Coordenação, reflexos e precisão motora.', skills: [
+    { key: 'agilidade', nome: 'Agilidade', desc: 'Esquiva, equilíbrio, movimentos ágeis e aterrissagens.' },
+    { key: 'furtividade', nome: 'Furtividade', desc: 'Movimentar-se sem ser percebido.' },
+    { key: 'precisao', nome: 'Precisão', desc: 'Precisão com armas de longo alcance, arremesso e rápidas.' }
+  ]},
+  { key: 'VIG', label: 'Vigor (VIG)', desc: 'Resistência e capacidade física.', skills: [
+    { key: 'resistencia', nome: 'Resistência', desc: 'Suportar e resistir danos diretos.' },
+    { key: 'fortitude', nome: 'Fortitude', desc: 'Resistir a doenças, venenos, intoxicações e status.' },
+    { key: 'tolerancia', nome: 'Tolerância', desc: 'Sofrer ferimentos, dores intensas e continuar agindo mesmo machucado.' }
+  ]},
+  { key: 'INT', label: 'Inteligência (INT)', desc: 'Raciocínio e capacidade de solucionar problemas.', skills: [
+    { key: 'investigacao', nome: 'Investigação', desc: 'Encontrar pistas, analisar evidências e identificar fraquezas.' },
+    { key: 'percepcao', nome: 'Percepção', desc: 'Descobrir mentiras, perceber detalhes e ver movimentos.' },
+    { key: 'medicina', nome: 'Medicina', desc: 'Identificar problemas físicos e realizar procedimentos médicos.' }
+  ]},
+  { key: 'CON', label: 'Conhecimento (CON)', desc: 'Conhecimentos adquiridos por estudo e experiência.', skills: [
+    { key: 'foco', nome: 'Foco', desc: 'Se concentrar para aumentar chances de acerto na próxima ação.' },
+    { key: 'resiliencia', nome: 'Resiliência', desc: 'Suportar pressão psicológica, medo e situações traumáticas.' },
+    { key: 'sorte', nome: 'Sorte', desc: 'Aumentar as chances de algo bom acontecer ou achar algo bom.' }
+  ]},
+  { key: 'VIT', label: 'Vitalidade (VIT)', desc: 'Energia física e recuperação.', skills: [
+    { key: 'recuperacao', nome: 'Recuperação', desc: 'Recuperar energia após esforços físicos.' },
+    { key: 'atletismo', nome: 'Atletismo', desc: 'Usado para esforço físico prolongado.' },
+    { key: 'tenacidade', nome: 'Tenacidade', desc: 'Evitar o desmaio e continuar consciente.' }
+  ]}
+];
+
+function createDefaultTestes() {
+  const list = [];
+  ATRIBUTOS_META.forEach(a => {
+    const attrNome = a.label.split(' (')[0];
+    a.skills.forEach(s => {
+      list.push({ nome: `${attrNome} com ${s.nome}`, formula: '1d20', obs: '' });
+    });
+  });
+  return list;
+}
+
+function createDefaultState() {
+  const equipamentos = Array.from({ length: 5 }, (_, i) =>
+    i === 0
+      ? { nome: 'Armadura inicial', efeitos: '1 de AR', obs: 'Diminui todo dano direto recebido em -1' }
+      : { nome: '', efeitos: '', obs: '' }
+  );
+  const pericias = {};
+  ATRIBUTOS_META.forEach(a => a.skills.forEach(s => { pericias[s.key] = 0; }));
+
+  return {
+    activeTab: 'geral',
+    identificacao: { nome: '?', jogador: '?', nivel: 0, xp: '0/1', idade: '?' },
+    caracteristicas: { pvAtual: 20, pvMax: 20, peAtual: 10, peMax: 10, in: 0, ar: 1, dracma: 100 },
+    atributos: { FOR: 0, DES: 0, VIG: 0, INT: 0, CON: 0, VIT: 0 },
+    pericias,
+    testes: createDefaultTestes(),
+    rollLog: [],
+    equipamento: equipamentos,
+    inventario: Array.from({ length: 27 }, () => ({ item: '', quantidade: '', obs: '' })),
+    habilidades: Array.from({ length: 3 }, () => ({ nome: '', gasto: '', recarga: '', descricao: '', efeitos: '' })),
+    talentos: Array.from({ length: 5 }, () => ({ nome: '', efeito: '' }))
+  };
+}
+
+let state = loadState();
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return createDefaultState();
+    const parsed = JSON.parse(raw);
+    const merged = Object.assign(createDefaultState(), parsed);
+    if (!Array.isArray(merged.testes) || !merged.testes.length) merged.testes = createDefaultTestes();
+    if (!Array.isArray(merged.rollLog)) merged.rollLog = [];
+    if (!Array.isArray(merged.habilidades) || !merged.habilidades.length) {
+      merged.habilidades = Array.from({ length: 3 }, () => ({ nome: '', gasto: '', recarga: '', descricao: '', efeitos: '' }));
+    }
+    if (!Array.isArray(merged.talentos) || !merged.talentos.length) {
+      merged.talentos = Array.from({ length: 5 }, () => ({ nome: '', efeito: '' }));
+    }
+    if (!merged.activeTab) merged.activeTab = 'geral';
+    return merged;
+  } catch {
+    return createDefaultState();
+  }
+}
+
+function updateSaveIndicator() {
+  const el = document.getElementById('saveStatus');
+  if (!el) return;
+  const now = new Date();
+  const hh = String(now.getHours()).padStart(2, '0');
+  const mm = String(now.getMinutes()).padStart(2, '0');
+  const ss = String(now.getSeconds()).padStart(2, '0');
+  el.textContent = `● Salvo ${hh}:${mm}:${ss}`;
+}
+
+function saveState() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    updateSaveIndicator();
+  } catch (err) {
+    const el = document.getElementById('saveStatus');
+    if (el) {
+      el.textContent = '⚠ Erro ao salvar';
+      el.style.color = '#f87171';
+    }
+  }
+  updateCounts();
+}
+
+function setField(section, key, val) {
+  state[section][key] = val;
+  saveState();
+}
+
+function setRowField(section, idx, key, val) {
+  state[section][idx][key] = val;
+  saveState();
+}
+
+function esc(str) {
+  return String(str ?? '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
+function updateCounts() {
+  const eq = state.equipamento.filter(x => (x.nome || '').trim() !== '').length;
+  const inv = state.inventario.filter(x => (x.item || '').trim() !== '').length;
+  const hab = state.habilidades.filter(x => (x.nome || '').trim() !== '').length;
+  const tal = state.talentos.filter(x => (x.nome || '').trim() !== '').length;
+
+  ['eqCountTab', 'eqCountHead'].forEach(id => document.getElementById(id).textContent = `${eq}/${state.equipamento.length}`);
+  ['invCountTab', 'invCountHead'].forEach(id => document.getElementById(id).textContent = `${inv}/${state.inventario.length}`);
+  ['habCountTab', 'habCountHead'].forEach(id => document.getElementById(id).textContent = `${hab}/${state.habilidades.length}`);
+  ['talCountTab', 'talCountHead'].forEach(id => document.getElementById(id).textContent = `${tal}/${state.talentos.length}`);
+}
+
+function addHabilidadeSlot() {
+  state.habilidades.push({ nome: '', gasto: '', recarga: '', descricao: '', efeitos: '' });
+  saveState();
+  renderHabilidades();
+}
+
+function removeHabilidadeSlot() {
+  if (state.habilidades.length <= 1) return;
+  const last = state.habilidades[state.habilidades.length - 1];
+  const hasContent = Object.values(last).some(v => String(v || '').trim() !== '');
+  if (hasContent && !confirm('O último slot de habilidade tem texto preenchido. Remover mesmo assim?')) return;
+  state.habilidades.pop();
+  saveState();
+  renderHabilidades();
+}
+
+function addTalentoSlot() {
+  state.talentos.push({ nome: '', efeito: '' });
+  saveState();
+  renderTalentos();
+}
+
+function removeTalentoSlot() {
+  if (state.talentos.length <= 1) return;
+  const last = state.talentos[state.talentos.length - 1];
+  const hasContent = Object.values(last).some(v => String(v || '').trim() !== '');
+  if (hasContent && !confirm('O último slot de talento tem texto preenchido. Remover mesmo assim?')) return;
+  state.talentos.pop();
+  saveState();
+  renderTalentos();
+}
+
+function renderHabilidades() {
+  document.getElementById('habilidades-body').innerHTML = state.habilidades.map((h, i) => `
+    <tr>
+      <td class="idx-col">${i + 1}</td>
+      <td><input value="${esc(h.nome)}" oninput="setRowField('habilidades',${i},'nome',this.value)" onchange="setRowField('habilidades',${i},'nome',this.value)"></td>
+      <td><input class="center" value="${esc(h.gasto)}" oninput="setRowField('habilidades',${i},'gasto',this.value)" onchange="setRowField('habilidades',${i},'gasto',this.value)"></td>
+      <td><input class="center" value="${esc(h.recarga)}" oninput="setRowField('habilidades',${i},'recarga',this.value)" onchange="setRowField('habilidades',${i},'recarga',this.value)"></td>
+      <td><textarea oninput="setRowField('habilidades',${i},'descricao',this.value)" onchange="setRowField('habilidades',${i},'descricao',this.value)">${esc(h.descricao)}</textarea></td>
+      <td><textarea oninput="setRowField('habilidades',${i},'efeitos',this.value)" onchange="setRowField('habilidades',${i},'efeitos',this.value)">${esc(h.efeitos)}</textarea></td>
+    </tr>
+  `).join('');
+  updateCounts();
+}
+
+function renderTalentos() {
+  document.getElementById('talentos-body').innerHTML = state.talentos.map((t, i) => `
+    <tr>
+      <td class="idx-col">${i + 1}</td>
+      <td><input value="${esc(t.nome)}" oninput="setRowField('talentos',${i},'nome',this.value)" onchange="setRowField('talentos',${i},'nome',this.value)"></td>
+      <td><textarea oninput="setRowField('talentos',${i},'efeito',this.value)" onchange="setRowField('talentos',${i},'efeito',this.value)">${esc(t.efeito)}</textarea></td>
+    </tr>
+  `).join('');
+  updateCounts();
+}
+
+function renderRollLog() {
+  const log = document.getElementById('roll-log');
+  if (!state.rollLog.length) {
+    log.innerHTML = '<div style="color:#94a3b8;">[HISTÓRICO] Clique em "Rolar" em qualquer teste para ver o resultado aqui.</div>';
+    return;
+  }
+  log.innerHTML = state.rollLog.map(html => `<div>${html}</div>`).join('');
+}
+
+function renderAll() {
+  document.getElementById('id-nome').value = state.identificacao.nome;
+  document.getElementById('id-jogador').value = state.identificacao.jogador;
+  document.getElementById('id-nivel').value = state.identificacao.nivel;
+  document.getElementById('id-xp').value = state.identificacao.xp;
+  document.getElementById('id-idade').value = state.identificacao.idade;
+
+  document.getElementById('car-pv-atual').value = state.caracteristicas.pvAtual;
+  document.getElementById('car-pv-max').value = state.caracteristicas.pvMax;
+  document.getElementById('car-pe-atual').value = state.caracteristicas.peAtual;
+  document.getElementById('car-pe-max').value = state.caracteristicas.peMax;
+  document.getElementById('car-in').value = state.caracteristicas.in;
+  document.getElementById('car-ar').value = state.caracteristicas.ar;
+  document.getElementById('car-dracma').value = state.caracteristicas.dracma;
+
+  document.getElementById('atributos-pericias-grid').innerHTML = ATRIBUTOS_META.map(a => `
+    <div class="attr-block">
+      <div class="attr-block-head">
+        <div>
+          <strong>${a.label}</strong>
+          <span class="attr-desc">${a.desc}</span>
+        </div>
+        <input class="attr-val-box" type="number" value="${esc(state.atributos[a.key])}" oninput="setField('atributos','${a.key}',this.value)" onchange="setField('atributos','${a.key}',this.value)">
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th style="width:130px;">Perícia</th>
+            <th class="num-col">Valor</th>
+            <th>Descrição</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${a.skills.map(s => `
+            <tr>
+              <td><strong>${s.nome}</strong></td>
+              <td class="num-col"><input class="center" type="number" value="${esc(state.pericias[s.key])}" oninput="setField('pericias','${s.key}',this.value)" onchange="setField('pericias','${s.key}',this.value)"></td>
+              <td class="muted">${s.desc}</td>
+            </tr>
+          `).join('')}
+        </tbody>
+      </table>
+    </div>
+  `).join('');
+
+  renderTestes();
+  renderRollLog();
+
+  document.getElementById('equipamento-body').innerHTML = state.equipamento.map((e, i) => `
+    <tr>
+      <td class="idx-col">${i + 1}</td>
+      <td><input value="${esc(e.nome)}" oninput="setRowField('equipamento',${i},'nome',this.value)" onchange="setRowField('equipamento',${i},'nome',this.value)"></td>
+      <td><input value="${esc(e.efeitos)}" oninput="setRowField('equipamento',${i},'efeitos',this.value)" onchange="setRowField('equipamento',${i},'efeitos',this.value)"></td>
+      <td><input value="${esc(e.obs)}" oninput="setRowField('equipamento',${i},'obs',this.value)" onchange="setRowField('equipamento',${i},'obs',this.value)"></td>
+    </tr>
+  `).join('');
+
+  document.getElementById('inventario-body').innerHTML = state.inventario.map((it, i) => `
+    <tr>
+      <td class="idx-col">${i + 1}</td>
+      <td><input value="${esc(it.item)}" oninput="setRowField('inventario',${i},'item',this.value)" onchange="setRowField('inventario',${i},'item',this.value)"></td>
+      <td><input class="center" value="${esc(it.quantidade)}" oninput="setRowField('inventario',${i},'quantidade',this.value)" onchange="setRowField('inventario',${i},'quantidade',this.value)"></td>
+      <td><input value="${esc(it.obs)}" oninput="setRowField('inventario',${i},'obs',this.value)" onchange="setRowField('inventario',${i},'obs',this.value)"></td>
+    </tr>
+  `).join('');
+
+  renderHabilidades();
+  renderTalentos();
+
+  updateCounts();
+  applyActiveTab(state.activeTab || 'geral');
+}
+
+function renderTestes() {
+  const tbody = document.getElementById('testes-body');
+  tbody.innerHTML = state.testes.map((t, i) => `
+    <tr>
+      <td class="idx-col">${i + 1}</td>
+      <td><strong>${esc(t.nome)}</strong></td>
+      <td><input value="${esc(t.formula)}" placeholder="ex: 1d20 +1 +1" oninput="setRowField('testes',${i},'formula',this.value)" onchange="setRowField('testes',${i},'formula',this.value)"></td>
+      <td><input value="${esc(t.obs)}" placeholder="Observação" oninput="setRowField('testes',${i},'obs',this.value)" onchange="setRowField('testes',${i},'obs',this.value)"></td>
+      <td style="text-align:center;">
+        <button class="btn amber" style="padding:4px 12px; font-size:0.84rem;" onclick="rollTest(${i})">Rolar</button>
+      </td>
+    </tr>
+  `).join('');
+}
+
+function rollTest(idx) {
+  const t = state.testes[idx];
+  const raw = (t.formula || '1d20').replace(/\s+/g, '');
+  const tokens = raw.match(/[+-]?[^+-]+/g) || [];
+  let total = 0;
+  const parts = [];
+  let natTag = '';
+
+  for (const tok of tokens) {
+    const diceMatch = tok.match(/^([+-]?)(\d*)d(\d+)$/i);
+    if (diceMatch) {
+      const sign = diceMatch[1] === '-' ? -1 : 1;
+      const qty = Math.min(parseInt(diceMatch[2] || '1', 10), 50);
+      const sides = Math.max(parseInt(diceMatch[3], 10), 1);
+      const rolls = [];
+      for (let k = 0; k < qty; k++) rolls.push(Math.floor(Math.random() * sides) + 1);
+      const sum = rolls.reduce((a, b) => a + b, 0);
+      total += sign * sum;
+      parts.push(`${sign < 0 ? '-' : ''}${qty}d${sides} [${rolls.join(', ')}]`);
+      if (sides === 20 && qty === 1) {
+        if (rolls[0] === 20) natTag = ' <span class="roll-crit">[CRÍTICO!]</span>';
+        if (rolls[0] === 1) natTag = ' <span class="roll-fail">[FALHA CRÍTICA!]</span>';
+      }
+    } else {
+      const num = parseInt(tok, 10);
+      if (!isNaN(num)) {
+        total += num;
+        parts.push(num >= 0 ? `+${num}` : `${num}`);
+      }
+    }
+  }
+
+  const entry = `[<strong>${esc(t.nome)}</strong>] ${esc(t.formula)} → ${parts.join(' ')} = <strong style="color:#f59e0b;">${total}</strong>${natTag}`;
+  state.rollLog.unshift(entry);
+  if (state.rollLog.length > 50) state.rollLog.pop();
+  saveState();
+  renderRollLog();
+}
+
+function clearRollLog() {
+  state.rollLog = [];
+  saveState();
+  renderRollLog();
+}
+
+function applyActiveTab(tabId) {
+  document.querySelectorAll('.section').forEach(el => el.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(el => {
+    el.classList.toggle('active', el.dataset.tab === tabId);
+  });
+  const sec = document.getElementById('tab-' + tabId);
+  if (sec) sec.classList.add('active');
+}
+
+function showTab(tabId) {
+  state.activeTab = tabId;
+  saveState();
+  applyActiveTab(tabId);
+}
+
+function exportJSON() {
+  const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  const slug = (state.identificacao.nome || 'ficha').replace(/[^a-z0-9]/gi, '_').toLowerCase();
+  a.href = URL.createObjectURL(blob);
+  a.download = `project_eden_${slug}.json`;
+  a.click();
+}
+
+function importJSON(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    try {
+      const data = JSON.parse(ev.target.result);
+      state = Object.assign(createDefaultState(), data);
+      if (!Array.isArray(state.testes) || !state.testes.length) state.testes = createDefaultTestes();
+      if (!Array.isArray(state.rollLog)) state.rollLog = [];
+      saveState();
+      renderAll();
+    } catch {
+      alert('Arquivo JSON inválido.');
+    }
+  };
+  reader.readAsText(file);
+}
+
+function resetSheet() {
+  if (confirm('Resetar a ficha para os valores padrão do documento?')) {
+    state = createDefaultState();
+    saveState();
+    renderAll();
+  }
+}
+
+window.addEventListener('beforeunload', () => {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+});
+
+renderAll();
+</script>
+</body>
+</html>
